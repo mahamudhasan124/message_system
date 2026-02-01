@@ -1,0 +1,128 @@
+{% extends 'staff_messages/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-envelope-open"></i> মেসেজ বিস্তারিত</h4>
+            </div>
+            <div class="card-body">
+                <!-- Message Info -->
+                <div class="mb-4">
+                    <h5>{{ message.subject }}</h5>
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <strong>প্রেরক:</strong> {{ message.staff.name }} ({{ message.staff.mobile_number }})
+                        </div>
+                        <div class="col-md-6">
+                            <strong>প্রাধান্য:</strong> 
+                            <span class="badge 
+                                {% if message.priority == 'high' %}bg-danger
+                                {% elif message.priority == 'medium' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ message.get_priority_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <strong>স্ট্যাটাস:</strong> 
+                            <span class="badge 
+                                {% if message.status == 'important' %}bg-success
+                                {% elif message.status == 'needs_info' %}bg-warning
+                                {% elif message.status == 'completed' %}bg-info
+                                {% else %}bg-secondary{% endif %}">
+                                {{ message.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>তারিখ:</strong> {{ message.created_at|date:"M d, Y H:i" }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Message Content -->
+                <div class="mb-4">
+                    <h6>মেসেজ কন্টেন্ট:</h6>
+                    <div class="border p-3 bg-light rounded">
+                        {{ message.content|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Replies -->
+                {% if replies %}
+                <div class="mb-4">
+                    <h6>কনভারসেশন:</h6>
+                    {% for reply in replies %}
+                    <div class="card mb-2 {% if reply.is_from_director %}border-primary{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <strong>{% if reply.is_from_director %}ডিরেক্টর{% else %}{{ message.staff.name }}{% endif %}</strong>
+                                <small class="text-muted">{{ reply.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <p class="mb-0 mt-2">{{ reply.content|linebreaks }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Director Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">ডিরেক্টর একশন</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="boss_summary" class="form-label">বসের জন্য কাস্টম সামারি:</label>
+                                <textarea class="form-control" id="boss_summary" name="boss_summary" 
+                                          rows="3" placeholder="বসের জন্য একটি কাস্টম সামারি তৈরি করুন...">{{ message.boss_summary|default:"" }}</textarea>
+                                <div class="form-text">এটি বসকে আসল মেসেজের পরিবর্তে দেখানো হবে।</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="reply_content" class="form-label">স্টাফকে রিপ্লাই দিন (যদি প্রয়োজন হয়):</label>
+                                <textarea class="form-control" id="reply_content" name="reply_content" 
+                                          rows="3" placeholder="স্টাফকে আপনার রিপ্লাই লিখুন..."></textarea>
+                                <div class="form-text">রিপ্লাই দিলে স্বয়ংক্রিয়ভাবে "আরও তথ্য প্রয়োজন" স্ট্যাটাসে চলে যাবে।</div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="submit" name="action" value="mark_important" 
+                                        class="btn btn-success me-md-2">
+                                    <i class="fas fa-star"></i> গুরুত্বপূর্ণ মার্ক করুন
+                                </button>
+                                <button type="submit" name="action" value="needs_info" 
+                                        class="btn btn-warning me-md-2">
+                                    <i class="fas fa-question-circle"></i> আরও তথ্য প্রয়োজন
+                                </button>
+                                <button type="submit" name="action" value="share_with_boss" 
+                                        class="btn btn-primary me-md-2">
+                                    <i class="fas fa-share"></i> বসের সাথে শেয়ার করুন
+                                </button>
+                                <button type="submit" name="action" value="remove_from_boss" 
+                                        class="btn btn-secondary me-md-2">
+                                    <i class="fas fa-times"></i> বসের কাছ থেকে সরান
+                                </button>
+                                <button type="submit" name="action" value="complete" 
+                                        class="btn btn-info">
+                                    <i class="fas fa-check"></i> সম্পন্ন মার্ক করুন
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <a href="{% url 'director_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> ড্যাশবোর্ডে ফিরে যান
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

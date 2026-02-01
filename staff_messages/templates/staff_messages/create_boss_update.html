@@ -1,0 +1,60 @@
+{% extends 'staff_messages/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-bullhorn"></i> Create Boss Update</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Update Title</label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               placeholder="e.g., Daily Summary, Weekly Report, etc." required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="summary" class="form-label">Summary Content</label>
+                        <textarea class="form-control" id="summary" name="summary" 
+                                  rows="6" placeholder="Write a comprehensive summary for the boss..." required></textarea>
+                        <div class="form-text">This summary will be shown to the boss along with selected messages.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Select Messages to Include</label>
+                        <div class="border p-3 rounded" style="max-height: 300px; overflow-y: auto;">
+                            {% for msg in important_messages %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" 
+                                       name="selected_messages" value="{{ msg.id }}" 
+                                       id="msg{{ msg.id }}">
+                                <label class="form-check-label" for="msg{{ msg.id }}">
+                                    <strong>{{ msg.subject }}</strong> - {{ msg.staff.name }}
+                                    <br>
+                                    <small class="text-muted">{{ msg.content|truncatewords:20 }}</small>
+                                </label>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted">No important messages available to include.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'director_dashboard' %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Create Boss Update
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

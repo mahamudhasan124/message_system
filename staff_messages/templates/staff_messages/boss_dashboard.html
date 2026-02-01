@@ -1,0 +1,243 @@
+{% extends 'staff_messages/base.html' %}
+{% load tz %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-chart-line"></i> বস ড্যাশবোর্ড - এক্সিকিউটিভ সামারি</h2>
+            <div>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt"></i> লগআউট
+                </a>
+            </div>
+        </div>
+
+        <!-- Date Filter Section -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-filter"></i> তারিখ ফিল্টার</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">দ্রুত ফিল্টার</label>
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="filter" value="today" class="btn btn-outline-primary btn-sm">
+                                আজকের আপডেট
+                            </button>
+                            <button type="submit" name="filter" value="yesterday" class="btn btn-outline-secondary btn-sm">
+                                গতকালের আপডেট
+                            </button>
+                            <button type="submit" name="filter" value="all" class="btn btn-outline-info btn-sm">
+                                সব আপডেট
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">কাস্টম তারিখ রেঞ্জ</label>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <input type="date" class="form-control" name="start_date" 
+                                       value="{{ start_date|date:'Y-m-d' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <input type="date" class="form-control" name="end_date" 
+                                       value="{{ end_date|date:'Y-m-d' }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="d-grid w-100">
+                            <button type="submit" name="filter" value="custom" class="btn btn-primary mb-2">
+                                ফিল্টার প্রয়োগ করুন
+                            </button>
+                            <a href="{% url 'boss_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                                ফিল্টার রিসেট করুন
+                            </a>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Current Filter Info -->
+                {% if current_filter %}
+                <div class="mt-3">
+                    <span class="badge bg-info">
+                        <i class="fas fa-info-circle"></i>
+                        {% if current_filter == 'today' %}
+                            আজকের আপডেট দেখানো হচ্ছে ({{ today|date:"d M, Y" }})
+                        {% elif current_filter == 'yesterday' %}
+                            গতকালের আপডেট দেখানো হচ্ছে ({{ yesterday|date:"d M, Y" }})
+                        {% elif current_filter == 'custom' %}
+                            কাস্টম তারিখ: {{ start_date|date:"d M, Y" }} থেকে {{ end_date|date:"d M, Y" }}
+                        {% else %}
+                            সব আপডেট দেখানো হচ্ছে
+                        {% endif %}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary stat-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ total_updates }}</h5>
+                        <p class="card-text">মোট আপডেট</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success stat-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ today_count }}</h5>
+                        <p class="card-text">আজকের আপডেট</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning stat-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ yesterday_count }}</h5>
+                        <p class="card-text">গতকালের আপডেট</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info stat-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ high_priority_count }}</h5>
+                        <p class="card-text">উচ্চ প্রাধান্য</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boss Updates -->
+        {% if boss_updates %}
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-bullhorn"></i> ডিরেক্টর আপডেট
+                    <span class="badge bg-light text-success">{{ boss_updates.count }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for update in boss_updates %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    {{ update.title }}
+                                    <small class="float-end">{{ update.created_at|date:"d M, Y" }}</small>
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text">{{ update.summary|linebreaks }}</p>
+                                
+                                {% if update.included_messages.exists %}
+                                <hr>
+                                <h6>অন্তর্ভুক্ত মেসেজ ({{ update.included_messages.count }}):</h6>
+                                <div class="mt-2">
+                                    {% for msg in update.included_messages.all %}
+                                    <div class="card mb-2">
+                                        <div class="card-body py-2">
+                                            <strong>{{ msg.staff.name }}:</strong> 
+                                            {{ msg.boss_summary|default:msg.subject }}
+                                            <br>
+                                            <small class="text-muted">
+                                                প্রাধান্য: 
+                                                <span class="badge 
+                                                    {% if msg.priority == 'high' %}bg-danger
+                                                    {% elif msg.priority == 'medium' %}bg-warning
+                                                    {% else %}bg-secondary{% endif %}">
+                                                    {{ msg.get_priority_display }}
+                                                </span>
+                                                - {{ msg.created_at|date:"d M, Y H:i" }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Individual Shared Messages -->
+        {% if shared_messages %}
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-envelope"></i> স্টাফ আপডেট
+                    <span class="badge bg-light text-primary">{{ shared_messages.count }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for msg in shared_messages %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header bg-light">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong>{{ msg.staff.name }}</strong>
+                                    <span class="badge 
+                                        {% if msg.priority == 'high' %}bg-danger
+                                        {% elif msg.priority == 'medium' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ msg.get_priority_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title text-muted">{{ msg.subject }}</h6>
+                                <p class="card-text">
+                                    {% if msg.boss_summary %}
+                                        {{ msg.boss_summary|linebreaks }}
+                                    {% else %}
+                                        {{ msg.content|truncatewords:50 }}
+                                    {% endif %}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock"></i> {{ msg.created_at|date:"d M, Y H:i" }}
+                                    </small>
+                                    {% if msg.is_shared_with_boss %}
+                                    <span class="badge bg-success">বসের জন্য শেয়ার করা</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">কোন আপডেট পাওয়া যায়নি</h5>
+            <p class="text-muted">
+                {% if current_filter == 'today' %}
+                    আজকের জন্য কোন আপডেট নেই।
+                {% elif current_filter == 'yesterday' %}
+                    গতকালের জন্য কোন আপডেট নেই।
+                {% elif current_filter == 'custom' %}
+                    নির্বাচিত তারিখের জন্য কোন আপডেট নেই।
+                {% else %}
+                    ডিরেক্টর এখনও আপনার সাথে কোন আপডেট শেয়ার করেননি।
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

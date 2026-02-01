@@ -1,0 +1,33 @@
+{% extends 'staff_messages/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-user-tie"></i> Director Login</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="director_password" class="form-label">Director Password</label>
+                        <input type="password" class="form-control" id="director_password" 
+                               name="director_password" placeholder="Enter director password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt"></i> Login as Director
+                    </button>
+                </form>
+                
+                <div class="mt-3 text-center">
+                    <small class="text-muted">
+                        Staff? <a href="{% url 'staff_login' %}">Login here</a> |
+                        Boss? <a href="{% url 'boss_dashboard' %}">View dashboard</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

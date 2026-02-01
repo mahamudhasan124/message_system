@@ -1,0 +1,47 @@
+{% extends 'staff_messages/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> মেসেজ এডিট করুন</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">বিষয়</label>
+                        <input type="text" class="form-control" id="subject" name="subject" 
+                               value="{{ message.subject }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="priority" class="form-label">প্রাধান্য</label>
+                        <select class="form-select" id="priority" name="priority" required>
+                            <option value="low" {% if message.priority == 'low' %}selected{% endif %}>নিম্ন</option>
+                            <option value="medium" {% if message.priority == 'medium' %}selected{% endif %}>মধ্যম</option>
+                            <option value="high" {% if message.priority == 'high' %}selected{% endif %}>উচ্চ</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="content" class="form-label">মেসেজ কন্টেন্ট</label>
+                        <textarea class="form-control" id="content" name="content" 
+                                  rows="6" required>{{ message.content }}</textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> মেসেজ আপডেট করুন
+                        </button>
+                        <a href="{% url 'staff_dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> বাতিল করুন
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

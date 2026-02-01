@@ -1,0 +1,112 @@
+{% extends 'staff_messages/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-envelope-open"></i> মেসেজ বিস্তারিত</h4>
+            </div>
+            <div class="card-body">
+                <!-- Message Info -->
+                <div class="mb-4">
+                    <h5>{{ message.subject }}</h5>
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <strong>প্রেরক:</strong> {{ message.staff.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>প্রাধান্য:</strong> 
+                            <span class="badge 
+                                {% if message.priority == 'high' %}bg-danger
+                                {% elif message.priority == 'medium' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ message.get_priority_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <strong>স্ট্যাটাস:</strong> 
+                            <span class="badge 
+                                {% if message.status == 'important' %}bg-success
+                                {% elif message.status == 'needs_info' %}bg-warning
+                                {% elif message.status == 'completed' %}bg-info
+                                {% else %}bg-secondary{% endif %}">
+                                {{ message.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>তারিখ:</strong> {{ message.created_at|date:"M d, Y H:i" }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Message Content -->
+                <div class="mb-4">
+                    <h6>আপনার মেসেজ:</h6>
+                    <div class="border p-3 bg-light rounded">
+                        {{ message.content|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Replies -->
+                {% if replies %}
+                <div class="mb-4">
+                    <h6>কনভারসেশন:</h6>
+                    {% for reply in replies %}
+                    <div class="card mb-2 {% if reply.is_from_director %}border-primary{% else %}border-secondary{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <strong>
+                                    {% if reply.is_from_director %}
+                                        <i class="fas fa-user-tie text-primary"></i> ডিরেক্টর
+                                    {% else %}
+                                        <i class="fas fa-user text-secondary"></i> আপনি
+                                    {% endif %}
+                                </strong>
+                                <small class="text-muted">{{ reply.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <p class="mb-0 mt-2">{{ reply.content|linebreaks }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Staff Reply Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">ডিরেক্টরকে রিপ্লাই দিন</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="reply_content" class="form-label">আপনার রিপ্লাই:</label>
+                                <textarea class="form-control" id="reply_content" name="reply_content" 
+                                          rows="3" placeholder="ডিরেক্টরকে আপনার রিপ্লাই লিখুন..." required></textarea>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> রিপ্লাই পাঠান
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <a href="{% url 'staff_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> ড্যাশবোর্ডে ফিরে যান
+                    </a>
+                    <a href="{% url 'edit_message' message.id %}" class="btn btn-warning ms-2">
+                        <i class="fas fa-edit"></i> মেসেজ এডিট করুন
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

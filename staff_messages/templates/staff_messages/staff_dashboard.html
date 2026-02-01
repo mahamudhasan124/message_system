@@ -1,0 +1,293 @@
+{% extends 'staff_messages/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-tachometer-alt"></i> স্টাফ ড্যাশবোর্ড</h2>
+            <div>
+                <span class="badge bg-primary">স্বাগতম, {{ staff.name }}</span>
+                <a href="{% url 'send_message' %}" class="btn btn-success ms-2">
+                    <i class="fas fa-plus"></i> নতুন মেসেজ
+                </a>
+                {% if unread_count > 0 %}
+                <a href="{% url 'mark_all_read' %}" class="btn btn-outline-warning ms-2" 
+                   title="সব নোটিফিকেশন মার্ক হিসেবে রিড করুন">
+                    <i class="fas fa-check-double"></i> সব রিড করুন
+                </a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger ms-2">
+                    <i class="fas fa-sign-out-alt"></i> লগআউট
+                </a>
+            </div>
+        </div>
+
+        <!-- Notification Summary -->
+        {% if unread_count > 0 %}
+        <div class="alert alert-info alert-dismissible fade show" role="alert" id="notification-alert">
+            <h5><i class="fas fa-bell"></i> নতুন নোটিফিকেশন!</h5>
+            <p class="mb-0">আপনার {{ unread_count }} টি মেসেজে ডিরেক্টরের নতুন রিপ্লাই আছে। <a href="#messages-table" class="alert-link">নিচে দেখুন</a></p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" onclick="dismissNotification()"></button>
+        </div>
+        {% endif %}
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary stat-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ messages.count }}</h5>
+                        <p class="card-text">মোট মেসেজ</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success stat-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ replied_messages_count }}</h5>
+                        <p class="card-text">রিপ্লাই প্রাপ্ত</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning stat-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ unread_count }}</h5>
+                        <p class="card-text">নতুন রিপ্লাই</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info stat-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ pending_count }}</h5>
+                        <p class="card-text">রিভিউ বাকি</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-history"></i> মেসেজ হিস্ট্রি</h5>
+                {% if unread_count > 0 %}
+                <span class="badge bg-danger">
+                    <i class="fas fa-bell"></i> {{ unread_count }} নতুন নোটিফিকেশন
+                </span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                    <div class="table-responsive" id="messages-table">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>বিষয়</th>
+                                    <th>প্রাধান্য</th>
+                                    <th>স্ট্যাটাস</th>
+                                    <th>নোটিফিকেশন</th>
+                                    <th>সর্বশেষ আপডেট</th>
+                                    <th>একশন</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for msg in messages %}
+                                <tr class="{% if msg.has_unread_replies %}table-warning{% endif %}" id="message-{{ msg.id }}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <strong>{{ msg.subject }}</strong>
+                                            {% if msg.has_unread_replies %}
+                                            <span class="badge bg-danger ms-2 pulse" title="নতুন রিপ্লাই!" id="badge-{{ msg.id }}">
+                                                <i class="fas fa-exclamation-circle"></i> নতুন
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if msg.priority == 'high' %}bg-danger
+                                            {% elif msg.priority == 'medium' %}bg-warning
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ msg.get_priority_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if msg.status == 'important' %}bg-success
+                                            {% elif msg.status == 'needs_info' %}bg-warning
+                                            {% elif msg.status == 'completed' %}bg-info
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ msg.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if msg.replies.exists %}
+                                            <div class="d-flex flex-column">
+                                                <span class="badge {% if msg.has_unread_replies %}bg-warning{% else %}bg-info{% endif %} mb-1">
+                                                    <i class="fas fa-reply"></i> 
+                                                    {{ msg.replies.count }} রিপ্লাই
+                                                    {% if msg.unread_reply_count > 0 %}
+                                                    ({{ msg.unread_reply_count }} নতুন)
+                                                    {% endif %}
+                                                </span>
+                                                {% with latest_reply=msg.latest_director_reply %}
+                                                {% if latest_reply %}
+                                                <small class="text-muted">
+                                                    সর্বশেষ: {{ latest_reply.created_at|timesince }} আগে
+                                                </small>
+                                                {% endif %}
+                                                {% endwith %}
+                                            </div>
+                                        {% else %}
+                                            <span class="badge bg-secondary">রিপ্লাই নেই</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ msg.updated_at|date:"M d, Y H:i" }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'staff_message_detail' msg.id %}" class="btn btn-primary position-relative mark-as-read" 
+                                               title="বিস্তারিত দেখুন" data-message-id="{{ msg.id }}">
+                                                <i class="fas fa-eye"></i>
+                                                {% if msg.has_unread_replies %}
+                                                <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                                                    <span class="visually-hidden">নতুন নোটিফিকেশন</span>
+                                                </span>
+                                                {% endif %}
+                                            </a>
+                                            <a href="{% url 'edit_message' msg.id %}" class="btn btn-warning" 
+                                               title="এডিট করুন">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            {% if msg.replies.count == 0 %}
+                                            <a href="{% url 'delete_message' msg.id %}" class="btn btn-danger" 
+                                               title="ডিলিট করুন">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                            {% else %}
+                                            <button class="btn btn-danger" disabled title="রিপ্লাই থাকায় ডিলিট করা যাবে না">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            {% endif %}
+                                            {% if msg.has_unread_replies %}
+                                            <button class="btn btn-outline-success mark-single-read" 
+                                                    data-message-id="{{ msg.id }}"
+                                                    title="রিড হিসেবে মার্ক করুন">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">এখনও কোন মেসেজ পাঠানো হয়নি</h5>
+                        <p class="text-muted">আপনার প্রথম মেসেজ পাঠাতে উপরের "নতুন মেসেজ" বাটনে ক্লিক করুন।</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.table-warning {
+    background-color: #fff3cd !important;
+    border-left: 4px solid #ffc107;
+}
+
+.position-relative .position-absolute {
+    font-size: 0.6em;
+}
+</style>
+
+<script>
+function dismissNotification() {
+    // Store in sessionStorage that user dismissed the notification
+    sessionStorage.setItem('notificationDismissed', 'true');
+}
+
+// Check if notification was previously dismissed
+document.addEventListener('DOMContentLoaded', function() {
+    if (sessionStorage.getItem('notificationDismissed') === 'true') {
+        const alert = document.getElementById('notification-alert');
+        if (alert) {
+            alert.style.display = 'none';
+        }
+    }
+
+    // Mark single message as read
+    document.querySelectorAll('.mark-single-read').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const messageId = this.dataset.messageId;
+            markMessageAsRead(messageId);
+        });
+    });
+
+    // Mark as read when clicking view button
+    document.querySelectorAll('.mark-as-read').forEach(link => {
+        link.addEventListener('click', function() {
+            const messageId = this.dataset.messageId;
+            // The message will be marked as read when the detail page loads
+        });
+    });
+});
+
+function markMessageAsRead(messageId) {
+    fetch(`/mark-read/${messageId}/`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove the notification badge and highlighting
+            const badge = document.getElementById(`badge-${messageId}`);
+            const row = document.getElementById(`message-${messageId}`);
+            const markBtn = document.querySelector(`button[data-message-id="${messageId}"]`);
+            
+            if (badge) badge.remove();
+            if (row) row.classList.remove('table-warning');
+            if (markBtn) markBtn.remove();
+            
+            // Update unread count in the header
+            updateUnreadCount();
+        }
+    });
+}
+
+function updateUnreadCount() {
+    // Reload the page to update counts, or use AJAX to update specific elements
+    location.reload();
+}
+</script>
+{% endblock %}

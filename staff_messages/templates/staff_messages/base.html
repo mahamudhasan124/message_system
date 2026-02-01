@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}স্টাফ মেসেজ সিস্টেম{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .bangla-font {
+            font-family: 'SolaimanLipi', 'Siyam Rupali', 'Kalpurush', Arial, sans-serif;
+        }
+        body {
+            font-family: 'SolaimanLipi', 'Siyam Rupali', 'Kalpurush', Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            border: none;
+        }
+        .stat-card {
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body class="bangla-font">
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <!-- Dynamic Logo Link -->
+            {% if request.session.staff_verified %}
+                <a class="navbar-brand" href="{% url 'staff_dashboard' %}">
+                    <i class="fas fa-comments me-2"></i>স্টাফ মেসেজ সিস্টেম
+                </a>
+            {% elif request.session.is_director %}
+                <a class="navbar-brand" href="{% url 'director_dashboard' %}">
+                    <i class="fas fa-comments me-2"></i>স্টাফ মেসেজ সিস্টেম
+                </a>
+            {% elif request.session.is_boss %}
+                <a class="navbar-brand" href="{% url 'boss_dashboard' %}">
+                    <i class="fas fa-comments me-2"></i>স্টাফ মেসেজ সিস্টেম
+                </a>
+            {% else %}
+                <a class="navbar-brand" href="{% url 'staff_login' %}">
+                    <i class="fas fa-comments me-2"></i>স্টাফ মেসেজ সিস্টেম
+                </a>
+            {% endif %}
+            
+            {% if request.session.staff_verified or request.session.is_director or request.session.is_boss %}
+            <div class="navbar-nav ms-auto">
+                {% if request.session.staff_verified %}
+                    <span class="navbar-text me-3">
+                        <i class="fas fa-user me-1"></i>স্টাফ
+                    </span>
+                    <a class="nav-link" href="{% url 'staff_dashboard' %}">
+                        <i class="fas fa-tachometer-alt me-1"></i>ড্যাশবোর্ড
+                    </a>
+                {% elif request.session.is_director %}
+                    <span class="navbar-text me-3">
+                        <i class="fas fa-user-tie me-1"></i>ডিরেক্টর
+                    </span>
+                    <a class="nav-link" href="{% url 'director_dashboard' %}">
+                        <i class="fas fa-tachometer-alt me-1"></i>ড্যাশবোর্ড
+                    </a>
+                {% elif request.session.is_boss %}
+                    <span class="navbar-text me-3">
+                        <i class="fas fa-crown me-1"></i>বস
+                    </span>
+                    <a class="nav-link" href="{% url 'boss_dashboard' %}">
+                        <i class="fas fa-chart-line me-1"></i>ড্যাশবোর্ড
+                    </a>
+                {% endif %}
+                
+                <a class="nav-link" href="{% url 'logout' %}">
+                    <i class="fas fa-sign-out-alt me-1"></i>লগআউট
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %} -->
+        {% if messages %}
+            {% for message in messages %}
+                {% if "Test Subject" not in message|stringformat:"s" and "Staff" not in message|stringformat:"s" %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
